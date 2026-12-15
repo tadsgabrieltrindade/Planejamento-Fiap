@@ -1,0 +1,10 @@
+services:
+  video-processor:
+    build: .
+    image: fiapx-base:local
+    ports:
+      # 8080 já está ocupada nesta máquina
+      - "8090:8080"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs

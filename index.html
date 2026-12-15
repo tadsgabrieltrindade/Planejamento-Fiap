@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano do hackathon FIAP X</title>
+<meta name="claude:search" content="Roteiro em 10 etapas, uma por dia, para construir um sistema que recebe vídeos e devolve os frames em um zip. Mostra requisitos, arquitetura de microsserviços e tarefas de cada dia, com caixas para marcar o que já foi feito.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* layout: cabeçalho com tira de 10 frames (progresso), lista de etapas, requisitos e arquitetura */
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17202b;--mute:#566373;--line:#d5dce3;--accent:#c2185b;--ok:#13795b;
+--display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--card:#1a212b;--ink:#e8edf2;--mute:#9ba8b7;--line:#2e3846;--accent:#ff6b9d;--ok:#4fd1a5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11161d;--card:#1a212b;--ink:#e8edf2;--mute:#9ba8b7;--line:#2e3846;--accent:#ff6b9d;--ok:#4fd1a5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:30px;font-weight:800}h2{font-size:20px}h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:65ch}
+.mute{color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;background:var(--ink);padding:10px 6px;border-radius:6px}
+.strip a{display:block;text-align:center;padding:10px 0;background:var(--card);color:var(--ink);font:500 13px var(--mono);text-decoration:none;border-radius:2px}
+.strip a.done{background:var(--ok);color:var(--card)}
+@media(max-width:520px){.strip{grid-template-columns:repeat(5,1fr)}}
+section{display:flex;flex-direction:column;gap:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px}
+summary{cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+.day{font:500 12px var(--mono);color:var(--accent)}
+.count{font:500 12px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+details.done .count{color:var(--ok)}
+.body{padding:0 16px 16px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+input{margin:4px 0 0;width:16px;height:16px;accent-color:var(--ok);flex:none}
+input:checked+span{text-decoration:line-through;color:var(--mute)}
+.deliv{border-left:3px solid var(--accent);padding-left:10px}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{margin:0;padding-left:18px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:480px}
+td,th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.svc{flex:1 1 220px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+</style>
+</head>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+<h1>Plano do hackathon FIAP X</h1>
+<p class="mute">O usuário envia um vídeo e baixa um .zip com os frames. 10 etapas, uma por dia. Marque as tarefas conforme avança; as marcações ficam salvas só neste navegador.</p>
+<nav class="strip" id="strip" aria-label="Etapas"></nav>
+<p class="count" id="total"></p>
+</header>
+<section>
+<h2>Projeto base</h2>
+<p>Go com Gin e ffmpeg. Roda no Docker em http://localhost:8090; um upload gera o zip e o download funciona.</p>
+<ul>
+<li>Uploads no mesmo segundo colidem: um dos dois falhou em 5 de 6 rodadas</li>
+<li>Vídeo que falha fica esquecido em uploads/</li>
+<li>Sem login: os zips abrem para qualquer pessoa</li>
+<li>Sem banco e sem fila; o processamento prende a requisição</li>
+</ul>
+</section>
+<section id="steps"><h2>Etapas</h2></section>
+<section>
+<h2>Arquitetura proposta</h2>
+<div class="flow">
+<div class="svc"><h3>api-service</h3><p>Login (JWT), upload, status e download. Publica o vídeo recebido na fila.</p></div>
+<div class="svc"><h3>processing-worker</h3><p>Consome a fila, extrai frames com ffmpeg e gera o zip. Roda em várias réplicas.</p></div>
+<div class="svc"><h3>notification-service</h3><p>Envia e-mail quando um processamento falha.</p></div>
+</div>
+<p class="mute">Apoio: RabbitMQ (fila durável e DLQ), PostgreSQL, Redis, MinIO ou S3, Prometheus e Grafana, Kubernetes, GitHub Actions. Cada serviço em Clean Architecture.</p>
+</section>
+<section>
+<h2>O que o PDF exige</h2>
+<div class="scroll"><table>
+<tr><th>Requisito</th><th>Como atendemos</th></tr>
+<tr><td>Vários vídeos ao mesmo tempo</td><td>Réplicas do worker</td></tr>
+<tr><td>Não perder requisição em picos</td><td>Fila durável, ack manual, DLQ</td></tr>
+<tr><td>Usuário e senha</td><td>JWT e hash de senha</td></tr>
+<tr><td>Listagem de status</td><td>Endpoint por usuário com cache</td></tr>
+<tr><td>Aviso em caso de erro</td><td>E-mail pelo notification-service</td></tr>
+<tr><td>Persistir dados e escalar</td><td>PostgreSQL, storage e Kubernetes</td></tr>
+<tr><td>GitHub, testes e CI/CD</td><td>Repositório, testes e GitHub Actions</td></tr>
+</table></div>
+<p><strong>Entregas:</strong> documentação da arquitetura, script do banco, link do GitHub e vídeo de até 10 minutos.</p>
+</section>
+<section>
+<h2>Decidir no dia 1</h2>
+<ul>
+<li>Linguagem: Go (como o projeto base) ou Java com Spring Boot</li>
+<li>Mono-repo ou um repositório por serviço</li>
+<li>Docker Compose ou Kubernetes</li>
+<li>Cloud ou ambiente local</li>
+<li>Provedor de e-mail</li>
+<li>MinIO local ou S3</li>
+</ul>
+</section>
+</main>
+<script>
+var S=[
+["Requisitos e desenho da arquitetura",["Analisar o projeto base","Event Storming e contextos delimitados","Requisitos funcionais e não funcionais","Diagramas C4","ADRs das decisões principais"],"Pasta docs/ com C4, ADRs e requisitos","Fase 1: DDD, C4, ADR"],
+["Repositório e ambiente local",["Criar repositório no GitHub e definir branches","Esqueleto em Clean Architecture","Docker Compose com Postgres, Redis, RabbitMQ e MinIO","README inicial e variáveis de ambiente"],"Um comando sobe a infraestrutura local","Fases 1, 2 e 4"],
+["Autenticação e segurança",["Cadastro e login com JWT","Hash de senha","Proteger as rotas e validar entradas","Cuidados de OWASP e LGPD"],"Login funcionando e rotas protegidas","Fases 1 e 5"],
+["Upload e persistência",["Endpoint de upload para o storage","Modelar o job de vídeo e migrations","Salvar o job como recebido","Script de criação do banco"],"Upload gravando o job e script versionado","Fases 1 e 4"],
+["Mensageria",["Publicar o evento de vídeo enviado","Filas duráveis, mensagens persistentes e ack manual","DLQ e retentativas","Avaliar SAGA para os estados"],"Evento publicado de forma confiável","Fase 4: mensageria, SAGA"],
+["Worker de processamento",["Consumir a fila","Extrair frames com ffmpeg e gerar o zip","Atualizar status e publicar o resultado","Processar vários vídeos em paralelo","ID único por job e limpeza de temporários"],"Vídeo enviado vira zip automaticamente","Fases 2 e 4"],
+["Status, listagem e download",["Listar vídeos e status do usuário","Baixar o zip","Cache de status no Redis"],"Usuário lista e baixa seus arquivos","Fases 3 e 4"],
+["Notificações",["Consumir o evento de falha","Enviar e-mail com template simples","Garantir idempotência"],"E-mail disparado quando falha","Fases 4 e 5"],
+["Testes e qualidade",["Testes unitários","Testes de integração","Testes ponta a ponta","Análise estática e cobertura"],"Suíte passando e relatório de cobertura","Fase 1: qualidade"],
+["Containers e Kubernetes",["Dockerfiles multi-stage","Deployments, services, configmaps e secrets","Probes e HPA do worker","Terraform (opcional)"],"Aplicação rodando e escalando","Fase 2"],
+["CI/CD e observabilidade",["Pipeline no GitHub Actions","Métricas e dashboards no Grafana","Alertas","Traces com OpenTelemetry"],"Pipeline verde e dashboards","Fases 2 e 3"],
+["Documentação, vídeo e entrega",["Finalizar a documentação","Conferir o script do banco","Revisar todos os requisitos","Gravar o vídeo de até 10 minutos","Enviar o link do GitHub"],"Entrega completa","Fases 1 e 5"]];
+// Os ids das tarefas vêm da posição em S, para manter as marcações já salvas
+function all(i){return S[i][1].map(function(t,j){return ["t-"+i+"-"+j,t]})}
+function day(i){return [S[i][0],all(i),S[i][2],S[i][3]]}
+var DAYS=[day(0),day(1),day(2),day(3),day(4),day(5),
+["Status, download e notificações",all(6).concat(all(7)),"Usuário baixa seus arquivos e recebe e-mail quando falha","Fases 3, 4 e 5"],
+["Testes, qualidade e CI/CD",all(8).concat(all(10).slice(0,1)),"Testes passando e pipeline verde","Fases 1 e 2"],
+["Kubernetes e observabilidade",all(9).concat(all(10).slice(1)),"Aplicação escalando com dashboards","Fases 2 e 3"],
+day(11)];
+var KEY="fiapx-plano",done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
+var strip=document.getElementById("strip"),steps=document.getElementById("steps"),views=[];
+DAYS.forEach(function(s,i){
+var a=el("a","",String(i+1));a.href="#etapa-"+(i+1);a.setAttribute("aria-label","Etapa "+(i+1)+": "+s[0]);strip.appendChild(a);
+var d=el("details");d.id="etapa-"+(i+1);if(i===0)d.open=true;
+var sm=el("summary"),c=el("span","count");sm.append(el("span","day","Dia "+(i+1)),el("h3","",s[0]),c);
+var b=el("div","body");
+s[1].forEach(function(p){var l=el("label"),x=el("input");x.type="checkbox";x.id=p[0];x.checked=!!done[x.id];
+x.onchange=function(){done[x.id]=x.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}paint()};
+l.append(x,el("span","",p[1]));b.appendChild(l)});
+var v=el("p","deliv");v.append(el("strong","","Entrega do dia: "),document.createTextNode(s[2]));
+b.append(v,el("p","mute",s[3]));d.append(sm,b);steps.appendChild(d);
+a.onclick=function(){d.open=true};views.push({a:a,d:d,c:c,ids:s[1].map(function(p){return p[0]})})});
+function paint(){var T=0,D=0;views.forEach(function(v){var k=0;v.ids.forEach(function(id){if(done[id])k++});
+var n=v.ids.length;T+=n;D+=k;v.c.textContent=k+"/"+v.n;v.a.classList.toggle("done",k===n);v.d.classList.toggle("done",k===n)});
+document.getElementById("total").textContent=D+" de "+T+" tarefas concluídas"}
+paint();
+</script>
+</body>
+</html>

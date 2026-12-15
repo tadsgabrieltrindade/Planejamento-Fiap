@@ -1,0 +1,10 @@
+# Material do curso (não redistribuir)
+FIAP PosTech 15SOAT - PDFs/
+
+# Arquivos gerados e de sistema
+__MACOSX/
+.DS_Store
+uploads/
+outputs/
+temp/
+.env
