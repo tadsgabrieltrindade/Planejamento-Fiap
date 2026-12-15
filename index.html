@@ -54,6 +54,15 @@ tr:last-child td{border-bottom:0}
 <p class="count" id="total"></p>
 </header>
 <section>
+<h2>Andamento</h2>
+<p class="mute">Atualizado em 15/12/2026.</p>
+<div class="flow">
+<div class="svc"><h3>Feito</h3><p>Etapa 1: projeto base rodando no Docker, requisitos, ADRs, DDD, C4, Event Storming (v3) e desenhos no Miro. Documentação no repositório oficial.</p></div>
+<div class="svc"><h3>Próximo</h3><p>Etapa 2, ainda não iniciada: branches, esqueleto em Clean Architecture e Docker Compose com Postgres, Redis, RabbitMQ e MinIO.</p></div>
+<div class="svc"><h3>Depende do grupo</h3><p>Confirmar os ADRs, principalmente a linguagem (Go ou Java), antes de criar o esqueleto.</p></div>
+</div>
+</section>
+<section>
 <h2>Projeto base</h2>
 <p>Go com Gin e ffmpeg. Roda no Docker em http://localhost:8090; um upload gera o zip e o download funciona.</p>
 <ul>
@@ -88,14 +97,14 @@ tr:last-child td{border-bottom:0}
 <p><strong>Entregas:</strong> documentação da arquitetura, script do banco, link do GitHub e vídeo de até 10 minutos.</p>
 </section>
 <section>
-<h2>Decidir no dia 1</h2>
+<h2>Decisões a confirmar</h2>
 <ul>
-<li>Linguagem: Go (como o projeto base) ou Java com Spring Boot</li>
-<li>Mono-repo ou um repositório por serviço</li>
-<li>Docker Compose ou Kubernetes</li>
-<li>Cloud ou ambiente local</li>
-<li>Provedor de e-mail</li>
-<li>MinIO local ou S3</li>
+<li>Linguagem: proposta Go (alternativa Java com Spring Boot)</li>
+<li>Repositório: proposta mono-repo</li>
+<li>Execução: proposta Docker Compose no desenvolvimento e Kubernetes na entrega</li>
+<li>Ambiente: proposta local, com nuvem opcional</li>
+<li>Arquivos: proposta MinIO local, S3 se houver nuvem</li>
+<li>Provedor de e-mail: em aberto</li>
 </ul>
 </section>
 </main>
@@ -123,6 +132,8 @@ var DAYS=[day(0),day(1),day(2),day(3),day(4),day(5),
 day(11)];
 var KEY="fiapx-plano",done={};
 try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// Tarefas já concluídas no projeto; o que foi marcado ou desmarcado neste navegador prevalece
+["t-0-0","t-0-1","t-0-2","t-0-3","t-0-4"].forEach(function(id){if(!(id in done))done[id]=true});
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
 var strip=document.getElementById("strip"),steps=document.getElementById("steps"),views=[];
 DAYS.forEach(function(s,i){
@@ -137,7 +148,7 @@ var v=el("p","deliv");v.append(el("strong","","Entrega do dia: "),document.creat
 b.append(v,el("p","mute",s[3]));d.append(sm,b);steps.appendChild(d);
 a.onclick=function(){d.open=true};views.push({a:a,d:d,c:c,ids:s[1].map(function(p){return p[0]})})});
 function paint(){var T=0,D=0;views.forEach(function(v){var k=0;v.ids.forEach(function(id){if(done[id])k++});
-var n=v.ids.length;T+=n;D+=k;v.c.textContent=k+"/"+v.n;v.a.classList.toggle("done",k===n);v.d.classList.toggle("done",k===n)});
+var n=v.ids.length;T+=n;D+=k;v.c.textContent=k+"/"+n;v.a.classList.toggle("done",k===n);v.d.classList.toggle("done",k===n)});
 document.getElementById("total").textContent=D+" de "+T+" tarefas concluídas"}
 paint();
 </script>

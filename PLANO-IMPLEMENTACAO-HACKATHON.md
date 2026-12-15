@@ -5,6 +5,26 @@
 
 ---
 
+## Andamento (atualizado em 15/12/2026)
+
+**Situação:** Etapa 1 concluída, com os ADRs aguardando a confirmação do grupo. A Etapa 2 é a próxima e ainda não começou.
+
+**Feito**
+- Projeto base analisado e rodando no Docker.
+- Requisitos, ADRs, DDD, C4 e Event Storming (3 versões; a vigente é a `docs/arquitetura-v3.md`).
+- Desenhos no board do Miro.
+- Documentação copiada para o repositório oficial `hackathon-fiapx`, com índice em `docs/README.md`.
+
+**Próximo (Etapa 2)**
+- Estratégia de branches e proteção da `main` no repositório oficial.
+- Esqueleto em Clean Architecture dos três serviços.
+- Docker Compose com Postgres, Redis, RabbitMQ e MinIO, `.env` e README.
+
+**Depende do grupo**
+- Confirmar os ADRs, principalmente a linguagem (Go ou Java) antes de criar o esqueleto.
+
+---
+
 ## 1. O que o hackathon pede (resumo do PDF)
 
 A empresa fictícia **FIAP X** tem um projeto simples que recebe um vídeo e devolve os **frames (imagens) em um arquivo `.zip`**. Os investidores querem uma **versão robusta** onde o usuário **envia um vídeo e baixa o zip**, mas agora com **boas práticas de arquitetura de software** (o projeto base não tem nenhuma).
@@ -135,14 +155,14 @@ Arquitetura de **microsserviços orientada a eventos (mensageria)**, com cada se
 > Cada etapa traz: **objetivo**, **tarefas**, **conceitos/aulas** e **entregável do dia**.
 > Por ser trabalho em **grupo**, há *trilhas paralelas* sugeridas (ver seção 5).
 
-### Etapa 1 — Dia 1 · Descoberta, requisitos e desenho de arquitetura
+### Etapa 1 — Dia 1 · Descoberta, requisitos e desenho de arquitetura ✅ concluída
 - **Objetivo:** entender o projeto base e desenhar a arquitetura antes de codar.
 - **Tarefas:**
-  - ~~Baixar e analisar o **projeto base** e rodar no Docker~~ (feito).
-  - **Event Storming / Domain Storytelling**; definir domínio e **bounded contexts**.
-  - Levantar **requisitos funcionais e não funcionais**.
-  - Diagramas **C4** (Contexto → Contêiner → Componente).
-  - Escrever **ADRs** das decisões-chave: linguagem, broker (RabbitMQ), banco, storage, Docker Compose vs K8s, mono vs multi-repo.
+  - [x] Baixar e analisar o **projeto base** e rodar no Docker.
+  - [x] **Event Storming / Domain Storytelling**; definir domínio e **bounded contexts**.
+  - [x] Levantar **requisitos funcionais e não funcionais**.
+  - [x] Diagramas **C4** (Contexto → Contêiner → Componente).
+  - [x] Escrever **ADRs** das decisões-chave: linguagem, broker (RabbitMQ), banco, storage, Docker Compose vs K8s, mono vs multi-repo (status "proposto").
 - **Conceitos:** Fase 1 (DDD, C4, Requisitos, ADR/RFC).
 - **Entregável:** pasta `docs/` com diagramas C4 + ADRs + requisitos.
 
@@ -268,6 +288,8 @@ Como é em equipe, dá para paralelizar a partir da Etapa 2:
 ---
 
 ## 7. Decisões a confirmar no início (Etapa 1)
+
+> Propostas registradas em `docs/adr/`: Go, mono-repo, Compose no desenvolvimento e Kubernetes local na entrega, MinIO. O provedor de e-mail segue em aberto.
 
 1. **Linguagem/framework:** Go (como o projeto base) ou Java+Spring? Depende do que o grupo domina.
 2. **Mono-repo** (mais simples p/ 10 dias) ou **multi-repo** (um por serviço)?
