@@ -55,7 +55,7 @@ tr:last-child td{border-bottom:0}
 </header>
 <section>
 <h2>Andamento</h2>
-<p class="mute">Atualizado em 15/12/2026.</p>
+<p class="mute">Atualizado em 16/12/2026.</p>
 <div class="flow">
 <div class="svc"><h3>Feito</h3><p>Etapa 1: projeto base rodando no Docker, requisitos, ADRs, DDD, C4, Event Storming (v3) e desenhos no Miro. Documentação no repositório oficial.</p></div>
 <div class="svc"><h3>Próximo</h3><p>Etapa 2, ainda não iniciada: branches, esqueleto em Clean Architecture e Docker Compose com Postgres, Redis, RabbitMQ e MinIO.</p></div>
@@ -72,7 +72,7 @@ tr:last-child td{border-bottom:0}
 <li>Sem banco e sem fila; o processamento prende a requisição</li>
 </ul>
 </section>
-<section id="steps"><h2>Etapas</h2></section>
+<section id="steps"><h2>Etapas</h2><p class="mute">Itens marcados com (F1) a (F4) vêm do que foi cobrado nas fases anteriores: não estão no PDF do hackathon, mas são recomendados. As etapas também são issues no repositório oficial.</p></section>
 <section>
 <h2>Arquitetura proposta</h2>
 <div class="flow">
@@ -109,31 +109,22 @@ tr:last-child td{border-bottom:0}
 </section>
 </main>
 <script>
-var S=[
-["Requisitos e desenho da arquitetura",["Analisar o projeto base","Event Storming e contextos delimitados","Requisitos funcionais e não funcionais","Diagramas C4","ADRs das decisões principais"],"Pasta docs/ com C4, ADRs e requisitos","Fase 1: DDD, C4, ADR"],
-["Repositório e ambiente local",["Criar repositório no GitHub e definir branches","Esqueleto em Clean Architecture","Docker Compose com Postgres, Redis, RabbitMQ e MinIO","README inicial e variáveis de ambiente"],"Um comando sobe a infraestrutura local","Fases 1, 2 e 4"],
-["Autenticação e segurança",["Cadastro e login com JWT","Hash de senha","Proteger as rotas e validar entradas","Cuidados de OWASP e LGPD"],"Login funcionando e rotas protegidas","Fases 1 e 5"],
-["Upload e persistência",["Endpoint de upload para o storage","Modelar o job de vídeo e migrations","Salvar o job como recebido","Script de criação do banco"],"Upload gravando o job e script versionado","Fases 1 e 4"],
-["Mensageria",["Publicar o evento de vídeo enviado","Filas duráveis, mensagens persistentes e ack manual","DLQ e retentativas","Avaliar SAGA para os estados"],"Evento publicado de forma confiável","Fase 4: mensageria, SAGA"],
-["Worker de processamento",["Consumir a fila","Extrair frames com ffmpeg e gerar o zip","Atualizar status e publicar o resultado","Processar vários vídeos em paralelo","ID único por job e limpeza de temporários"],"Vídeo enviado vira zip automaticamente","Fases 2 e 4"],
-["Status, listagem e download",["Listar vídeos e status do usuário","Baixar o zip","Cache de status no Redis"],"Usuário lista e baixa seus arquivos","Fases 3 e 4"],
-["Notificações",["Consumir o evento de falha","Enviar e-mail com template simples","Garantir idempotência"],"E-mail disparado quando falha","Fases 4 e 5"],
-["Testes e qualidade",["Testes unitários","Testes de integração","Testes ponta a ponta","Análise estática e cobertura"],"Suíte passando e relatório de cobertura","Fase 1: qualidade"],
-["Containers e Kubernetes",["Dockerfiles multi-stage","Deployments, services, configmaps e secrets","Probes e HPA do worker","Terraform (opcional)"],"Aplicação rodando e escalando","Fase 2"],
-["CI/CD e observabilidade",["Pipeline no GitHub Actions","Métricas e dashboards no Grafana","Alertas","Traces com OpenTelemetry"],"Pipeline verde e dashboards","Fases 2 e 3"],
-["Documentação, vídeo e entrega",["Finalizar a documentação","Conferir o script do banco","Revisar todos os requisitos","Gravar o vídeo de até 10 minutos","Enviar o link do GitHub"],"Entrega completa","Fases 1 e 5"]];
-// Os ids das tarefas vêm da posição em S, para manter as marcações já salvas
-function all(i){return S[i][1].map(function(t,j){return ["t-"+i+"-"+j,t]})}
-function day(i){return [S[i][0],all(i),S[i][2],S[i][3]]}
-var DAYS=[day(0),day(1),day(2),day(3),day(4),day(5),
-["Status, download e notificações",all(6).concat(all(7)),"Usuário baixa seus arquivos e recebe e-mail quando falha","Fases 3, 4 e 5"],
-["Testes, qualidade e CI/CD",all(8).concat(all(10).slice(0,1)),"Testes passando e pipeline verde","Fases 1 e 2"],
-["Kubernetes e observabilidade",all(9).concat(all(10).slice(1)),"Aplicação escalando com dashboards","Fases 2 e 3"],
-day(11)];
+var DAYS=[
+["Descoberta, requisitos e desenho de arquitetura", ["Analisar o projeto base e rodar no Docker", "Event Storming completo e contextos delimitados (F1)", "Linguagem ubíqua, Core e Generic Domain (F1)", "Requisitos funcionais e não funcionais", "Diagramas C4: contexto, contêiner e componente", "RFC-001 e ADRs, ainda como \"proposto\" (F3)"], ["docs/ tem requisitos, C4, RFC, ADRs e Event Storming"], "Trecho de documentação do vídeo.", "Entregável: documentação da arquitetura."],
+["Setup do repositório, esqueleto e ambiente local", ["Confirmar a linguagem (Go ou Java) e aceitar os ADRs", "Proteger a main: sem commit direto, Pull Request obrigatório e checagens (F3, F4)", "Definir o fluxo de branches e o modelo de Pull Request", "Criar o esqueleto em Clean Architecture dos três serviços, no mono-repo (F2)", "Docker Compose com PostgreSQL, Redis, RabbitMQ e MinIO, com healthcheck em cada um (F1)", ".env.example sem segredos e scripts para subir e derrubar", "README com propósito, tecnologias, execução local e diagrama (F1, F3)", "Pipeline mínimo no GitHub Actions (build e testes) já no primeiro Pull Request"], ["docker compose up -d sobe a infraestrutura com todos os healthchecks verdes", "Os três serviços compilam e respondem ao healthcheck", "Um push direto na main é recusado"], "Comando único subindo o ambiente.", "Projeto versionado no GitHub."],
+["Autenticação, usuários e segurança", ["Cadastro com e-mail único e validação de entrada (F1)", "Login devolvendo JWT com expiração", "Senha guardada só como hash (bcrypt ou argon2)", "Middleware JWT em todas as rotas de vídeo", "Proteções do OWASP Top 10: injeção, limite de tentativas e erros sem detalhe interno", "Segredos só por variável de ambiente ou Secret", "LGPD: coletar o mínimo e registrar a finalidade do e-mail", "Diagrama de sequência do fluxo de autenticação (F3)", "Swagger das rotas de autenticação (F1)", "Testes unitários e de integração do fluxo (F1)"], ["Rota protegida sem token responde 401", "Um usuário não enxerga nada de outro", "Nenhuma senha em texto puro no banco ou nos logs"], "Cadastro, login e uma chamada recusada sem token.", "O sistema deve ser protegido por usuário e senha."],
+["Upload de vídeo e persistência", ["POST /videos validando formato e tamanho máximo (decidir o limite)", "Gravar o arquivo no object storage com ID único por job", "Modelar Usuario e VideoJob com migrations", "Gravar o job como recebido", "Script SQL de criação do banco, versionado", "Diagrama ER e explicação dos relacionamentos (F3)", "Justificar a escolha do banco no ADR-003 (F1, F3)", "Swagger do upload", "Testes do caso de uso e do repositório"], ["Upload devolve o identificador do job sem esperar o processamento", "O script cria o banco do zero", "Dois uploads no mesmo segundo não colidem"], "Upload e o registro no banco.", "O sistema deve persistir os dados. Entregável: script de criação do banco."],
+["Mensageria, resiliência e SAGA", ["Filas e exchanges duráveis, mensagens persistentes", "Publisher confirms e ack manual", "Outbox na api-service", "Retentativas com intervalo e Dead Letter Queue", "Consumidores idempotentes", "SAGA coreografada, com a compensação descrita: marcar erro e avisar (F4)", "Documentar a escolha da SAGA e justificar no README (F4)", "Contrato das mensagens documentado", "Teste de integração com o broker"], ["Com o worker parado, os uploads ficam na fila e são processados quando ele volta", "Com o RabbitMQ parado, nada se perde: a outbox publica depois", "Mensagem repetida não duplica resultado"], "Parar o worker, enviar vídeos e religar.", "Em caso de picos, o sistema não deve perder uma requisição."],
+["Worker de processamento (ffmpeg, frames e ZIP)", ["Consumir video.uploaded", "Extrair 1 frame por segundo com ffmpeg, como no projeto base", "Gerar o ZIP e gravar no storage", "Publicar video.started, video.processed e video.failed", "Concorrência configurável e várias réplicas", "Limpar temporários, inclusive em falha", "Vídeo corrompido vai para erro sem travar a fila", "Encerrar sem perder o job em andamento", "Testes unitários com o ffmpeg simulado e um teste com vídeo real"], ["Vários vídeos enviados juntos são processados em paralelo", "A falha de um vídeo não afeta os outros", "Não sobra arquivo temporário"], "Vários vídeos processando ao mesmo tempo.", "Processar mais de um vídeo ao mesmo tempo."],
+["Status, download e notificações", ["GET /videos com os status do usuário, mais recentes primeiro e paginado", "Atualizar o status a partir dos eventos, sem voltar de um estado final", "Cache de status no Redis, invalidado na mudança", "GET /videos/{id}/download só para o dono e só se concluído", "notification-service consumindo notification.requested", "E-mail de erro por SMTP (escolher o provedor; usar um falso em desenvolvimento)", "Um único aviso por falha", "Swagger completo ou coleção Postman (F1, F2)", "Teste BDD do fluxo completo: enviar, processar e baixar (F4)"], ["O download de vídeo de outro usuário é negado", "Um processamento com falha gera exatamente um e-mail", "O fluxo BDD passa"], "Listagem, download e o e-mail de erro chegando.", "Listagem de status dos vídeos de um usuário. Notificar o usuário em caso de erro."],
+["Testes, qualidade, segurança e CI/CD", ["Cobertura mínima de 80% em cada serviço (F1, F4)", "Testes de integração e ponta a ponta no pipeline", "SonarQube ou SonarCloud com quality gate (F4)", "Lint e análise estática", "Scan de vulnerabilidades no código, dependências e imagens, com relatório (F1)", "Pipeline por serviço: build, testes, qualidade, imagem e publicação (F2, F4)", "Deploy no Kubernetes e aplicação dos scripts de banco pelo pipeline (F2)", "Evidências de cobertura no README (F4)"], ["Pull Request com teste falhando ou quality gate reprovado não entra", "Merge na main publica as imagens", "Relatório de vulnerabilidades em docs/"], "Execução do pipeline de ponta a ponta.", "Testes que garantam a qualidade. CI/CD da aplicação."],
+["Kubernetes, infraestrutura como código e observabilidade", ["Dockerfiles multi-stage", "Manifestos em /k8s: Deployments, Services, ConfigMaps e Secrets (F2)", "Probes de liveness e readiness", "HPA no worker (F2)", "Terraform em /infra para o cluster local e o banco, com instruções (F2)", "Ponto de entrada único com Ingress ou API Gateway (F3)", "Logs estruturados em JSON com ID de correlação (F3)", "Métricas: latência da API, CPU, memória, fila e uptime (F3)", "Dashboard: vídeos por dia, tempo médio por status e erros (F3)", "Alertas para falha de processamento e fila acumulada (F3)", "Traces com OpenTelemetry (F4)", "Teste de carga simples para mostrar o HPA"], ["Sob carga, o número de workers aumenta sozinho", "Um mesmo job é rastreável nos três serviços pelos logs", "O alerta de falha dispara"], "Carga, escalonamento e dashboard ao vivo.", "Arquitetura que permita escalar. Stack recomendada: Prometheus e Grafana."],
+["Documentação final, vídeo e entrega", ["Revisar C4, RFC, ADRs (como aceitos) e README com o que foi construído", "Diagrama geral com microsserviços, banco e comunicação (F4)", "Conferir o script de criação do banco em um ambiente limpo", "Conferir os requisitos um a um", "Roteiro do vídeo: documentação, arquitetura e projeto funcionando", "Gravar o vídeo com no máximo 10 minutos (nas fases anteriores eram 15)", "Publicar no YouTube ou Vimeo, público ou não listado (F2 a F4)", "PDF de entrega com participantes e links (F1 a F4)", "Confirmar se o usuário soat-architecture precisa de acesso (F1 a F3)"], ["Uma pessoa de fora consegue rodar o projeto só com o README", "Todos os links do PDF abrem para quem vai avaliar"], "O próprio vídeo.", "Documentação da arquitetura, script do banco, link do GitHub e vídeo de no máximo 10 minutos."]
+];
 var KEY="fiapx-plano",done={};
 try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-// Tarefas já concluídas no projeto; o que foi marcado ou desmarcado neste navegador prevalece
-["t-0-0","t-0-1","t-0-2","t-0-3","t-0-4"].forEach(function(id){if(!(id in done))done[id]=true});
+// A etapa 1 já está concluída; o que foi marcado ou desmarcado neste navegador prevalece
+DAYS[0][1].forEach(function(t,j){if(!("e0-"+j in done))done["e0-"+j]=true});
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
 var strip=document.getElementById("strip"),steps=document.getElementById("steps"),views=[];
 DAYS.forEach(function(s,i){
@@ -141,12 +132,14 @@ var a=el("a","",String(i+1));a.href="#etapa-"+(i+1);a.setAttribute("aria-label",
 var d=el("details");d.id="etapa-"+(i+1);if(i===0)d.open=true;
 var sm=el("summary"),c=el("span","count");sm.append(el("span","day","Dia "+(i+1)),el("h3","",s[0]),c);
 var b=el("div","body");
-s[1].forEach(function(p){var l=el("label"),x=el("input");x.type="checkbox";x.id=p[0];x.checked=!!done[x.id];
+s[1].forEach(function(t,j){var p=["e"+i+"-"+j,t];var l=el("label"),x=el("input");x.type="checkbox";x.id=p[0];x.checked=!!done[x.id];
 x.onchange=function(){done[x.id]=x.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}paint()};
 l.append(x,el("span","",p[1]));b.appendChild(l)});
-var v=el("p","deliv");v.append(el("strong","","Entrega do dia: "),document.createTextNode(s[2]));
-b.append(v,el("p","mute",s[3]));d.append(sm,b);steps.appendChild(d);
-a.onclick=function(){d.open=true};views.push({a:a,d:d,c:c,ids:s[1].map(function(p){return p[0]})})});
+var h=el("p");h.appendChild(el("strong","","Critérios de aceite"));
+var u=el("ul");s[2].forEach(function(c){u.appendChild(el("li","",c))});
+var v=el("p","deliv");v.append(el("strong","","Para o vídeo: "),document.createTextNode(s[3]));
+b.append(h,u,v,el("p","mute","Exigência do hackathon: "+s[4]));d.append(sm,b);steps.appendChild(d);
+a.onclick=function(){d.open=true};views.push({a:a,d:d,c:c,ids:s[1].map(function(t,j){return "e"+i+"-"+j})})});
 function paint(){var T=0,D=0;views.forEach(function(v){var k=0;v.ids.forEach(function(id){if(done[id])k++});
 var n=v.ids.length;T+=n;D+=k;v.c.textContent=k+"/"+n;v.a.classList.toggle("done",k===n);v.d.classList.toggle("done",k===n)});
 document.getElementById("total").textContent=D+" de "+T+" tarefas concluídas"}
