@@ -5,23 +5,19 @@
 
 ---
 
-## Andamento (atualizado em 15/12/2026)
+## Andamento (atualizado em 16/12/2026)
 
-**Situação:** Etapa 1 concluída, com os ADRs aguardando a confirmação do grupo. A Etapa 2 é a próxima e ainda não começou.
+**Situação:** Etapas 1 e 2 concluídas. A Etapa 3 é a próxima e ainda não começou.
 
 **Feito**
 - Projeto base analisado e rodando no Docker.
-- Requisitos, ADRs, DDD, C4 e Event Storming (3 versões; a vigente é a `docs/arquitetura-v3.md`).
-- Desenhos no board do Miro.
-- Documentação copiada para o repositório oficial `hackathon-fiapx`, com índice em `docs/README.md`.
+- Requisitos, ADRs, DDD, C4 e Event Storming (a versão vigente é a `docs/arquitetura-v4.md`).
+- Documentação no repositório oficial `hackathon-fiapx`, que agora é público, com a `main` protegida.
+- Esqueleto em Go dos três serviços, Docker Compose, scripts, README e pipeline (Pull Request 11, aprovado e integrado).
+- Linguagem confirmada (Go) e ADRs 001 a 006 aceitos.
 
-**Próximo (Etapa 2)**
-- Estratégia de branches e proteção da `main` no repositório oficial.
-- Esqueleto em Clean Architecture dos três serviços.
-- Docker Compose com Postgres, Redis, RabbitMQ e MinIO, `.env` e README.
-
-**Depende do grupo**
-- Confirmar os ADRs, principalmente a linguagem (Go ou Java) antes de criar o esqueleto.
+**Próximo (Etapa 3)**
+- Cadastro, login com JWT e proteção das rotas de vídeo.
 
 ---
 
@@ -193,7 +189,7 @@ Tarefas marcadas com (F1) a (F4) vêm do padrão cobrado nos Tech Challenges ant
 
 **Para o vídeo:** Trecho de documentação do vídeo.
 
-### Etapa 2 — Dia 2 · Setup do repositório, esqueleto e ambiente local
+### Etapa 2 — Dia 2 · Setup do repositório, esqueleto e ambiente local ✅ concluída
 
 - **Objetivo:** Ter a base de código e a infraestrutura local rodando.
 - **Exigência do hackathon:** Projeto versionado no GitHub.
@@ -201,20 +197,20 @@ Tarefas marcadas com (F1) a (F4) vêm do padrão cobrado nos Tech Challenges ant
 
 **Tarefas**
 
-- [ ] Confirmar a linguagem (Go ou Java) e aceitar os ADRs
-- [ ] Proteger a `main`: sem commit direto, Pull Request obrigatório e checagens (F3, F4)
-- [ ] Definir o fluxo de branches e o modelo de Pull Request
-- [ ] Criar o esqueleto em Clean Architecture dos três serviços, no mono-repo (F2)
-- [ ] Docker Compose com PostgreSQL, Redis, RabbitMQ e MinIO, com healthcheck em cada um (F1)
-- [ ] `.env.example` sem segredos e scripts para subir e derrubar
-- [ ] README com propósito, tecnologias, execução local e diagrama (F1, F3)
-- [ ] Pipeline mínimo no GitHub Actions (build e testes) já no primeiro Pull Request
+- [x] Confirmar a linguagem (Go ou Java) e aceitar os ADRs
+- [x] Proteger a `main`: sem commit direto, Pull Request obrigatório e checagens (F3, F4)
+- [x] Definir o fluxo de branches e o modelo de Pull Request
+- [x] Criar o esqueleto em Clean Architecture dos três serviços, no mono-repo (F2)
+- [x] Docker Compose com PostgreSQL, Redis, RabbitMQ e MinIO, com healthcheck em cada um (F1)
+- [x] `.env.example` sem segredos e scripts para subir e derrubar
+- [x] README com propósito, tecnologias, execução local e diagrama (F1, F3)
+- [x] Pipeline mínimo no GitHub Actions (build e testes) já no primeiro Pull Request
 
 **Critérios de aceite**
 
-- [ ] `docker compose up -d` sobe a infraestrutura com todos os healthchecks verdes
-- [ ] Os três serviços compilam e respondem ao healthcheck
-- [ ] Um push direto na `main` é recusado
+- [x] `docker compose up -d` sobe a infraestrutura com todos os healthchecks verdes
+- [x] Os três serviços compilam e respondem ao healthcheck
+- [x] Um push direto na `main` é recusado
 
 **Para o vídeo:** Comando único subindo o ambiente.
 

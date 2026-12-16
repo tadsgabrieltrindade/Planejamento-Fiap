@@ -57,9 +57,8 @@ tr:last-child td{border-bottom:0}
 <h2>Andamento</h2>
 <p class="mute">Atualizado em 16/12/2026.</p>
 <div class="flow">
-<div class="svc"><h3>Feito</h3><p>Etapa 1: projeto base rodando no Docker, requisitos, ADRs, DDD, C4, Event Storming (v3) e desenhos no Miro. Documentação no repositório oficial.</p></div>
-<div class="svc"><h3>Próximo</h3><p>Etapa 2, ainda não iniciada: branches, esqueleto em Clean Architecture e Docker Compose com Postgres, Redis, RabbitMQ e MinIO.</p></div>
-<div class="svc"><h3>Depende do grupo</h3><p>Confirmar os ADRs, principalmente a linguagem (Go ou Java), antes de criar o esqueleto.</p></div>
+<div class="svc"><h3>Feito</h3><p>Etapas 1 e 2: desenho da arquitetura e documentação, ADRs aceitos, esqueleto em Go dos três serviços, Docker Compose, pipeline e main protegida no repositório oficial.</p></div>
+<div class="svc"><h3>Próximo</h3><p>Etapa 3, ainda não iniciada: cadastro, login com JWT e proteção das rotas de vídeo.</p></div>
 </div>
 </section>
 <section>
@@ -97,13 +96,12 @@ tr:last-child td{border-bottom:0}
 <p><strong>Entregas:</strong> documentação da arquitetura, script do banco, link do GitHub e vídeo de até 10 minutos.</p>
 </section>
 <section>
-<h2>Decisões a confirmar</h2>
+<h2>Decisões</h2>
 <ul>
-<li>Linguagem: proposta Go (alternativa Java com Spring Boot)</li>
-<li>Repositório: proposta mono-repo</li>
-<li>Execução: proposta Docker Compose no desenvolvimento e Kubernetes na entrega</li>
-<li>Ambiente: proposta local, com nuvem opcional</li>
-<li>Arquivos: proposta MinIO local, S3 se houver nuvem</li>
+<li>Linguagem: Go (aceita)</li>
+<li>Repositório: mono-repo (aceita)</li>
+<li>Execução: Docker Compose no desenvolvimento e Kubernetes na entrega (aceita)</li>
+<li>Arquivos: MinIO local, S3 se houver nuvem (aceita)</li>
 <li>Provedor de e-mail: em aberto</li>
 </ul>
 </section>
@@ -123,8 +121,8 @@ var DAYS=[
 ];
 var KEY="fiapx-plano",done={};
 try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-// A etapa 1 já está concluída; o que foi marcado ou desmarcado neste navegador prevalece
-DAYS[0][1].forEach(function(t,j){if(!("e0-"+j in done))done["e0-"+j]=true});
+// As etapas 1 e 2 estão concluídas; o que foi marcado ou desmarcado neste navegador prevalece
+[0,1].forEach(function(i){DAYS[i][1].forEach(function(t,j){var id="e"+i+"-"+j;if(!(id in done))done[id]=true})});
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
 var strip=document.getElementById("strip"),steps=document.getElementById("steps"),views=[];
 DAYS.forEach(function(s,i){
