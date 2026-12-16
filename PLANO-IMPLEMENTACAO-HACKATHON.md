@@ -150,117 +150,283 @@ Arquitetura de **microsserviços orientada a eventos (mensageria)**, com cada se
 
 ---
 
+## O que as fases anteriores cobraram
+
+O PDF do hackathon é curto. Os enunciados das fases 1 a 4 mostram o padrão de avaliação esperado.
+
+| Fase | Cobrado | No hackathon |
+|---|---|---|
+| 1 | DDD, JWT, validação, testes com 80% nos domínios críticos, Swagger, Docker, relatório de vulnerabilidades | Entra quase tudo |
+| 2 | Clean Architecture, Kubernetes com HPA, Terraform, CI/CD com deploy, vídeo mostrando escalabilidade | Entra |
+| 3 | API Gateway, serverless, branch protegida, logs JSON, dashboards, alertas, RFC, ADR, diagrama ER e de sequência | Entra, menos serverless e nuvem obrigatória |
+| 4 | Microsserviços com banco próprio (SQL e NoSQL), SAGA, BDD, 80% por serviço, SonarQube | SAGA, BDD, cobertura e SonarQube entram |
+
+**Diferenças que o grupo deve confirmar**
+- As fases 3 e 4 pediram repositórios separados; o ADR-006 propõe mono-repo, e o hackathon aceita "projeto(s)".
+- A fase 4 pediu um banco por serviço, com um NoSQL. Aqui só a api-service tem banco, e o hackathon não exige NoSQL.
+- O vídeo do hackathon é de até **10 minutos**, não 15.
+
+---
+
 ## 4. As 10 etapas (uma por dia)
 
-> Cada etapa traz: **objetivo**, **tarefas**, **conceitos/aulas** e **entregável do dia**.
-> Por ser trabalho em **grupo**, há *trilhas paralelas* sugeridas (ver seção 5).
+Tarefas marcadas com (F1) a (F4) vêm do padrão cobrado nos Tech Challenges anteriores: não estão no PDF do hackathon, mas são recomendadas. Cada etapa é também uma issue no repositório oficial, no project "FIAP X - Hackathon".
 
 ### Etapa 1 — Dia 1 · Descoberta, requisitos e desenho de arquitetura ✅ concluída
-- **Objetivo:** entender o projeto base e desenhar a arquitetura antes de codar.
-- **Tarefas:**
-  - [x] Baixar e analisar o **projeto base** e rodar no Docker.
-  - [x] **Event Storming / Domain Storytelling**; definir domínio e **bounded contexts**.
-  - [x] Levantar **requisitos funcionais e não funcionais**.
-  - [x] Diagramas **C4** (Contexto → Contêiner → Componente).
-  - [x] Escrever **ADRs** das decisões-chave: linguagem, broker (RabbitMQ), banco, storage, Docker Compose vs K8s, mono vs multi-repo (status "proposto").
-- **Conceitos:** Fase 1 (DDD, C4, Requisitos, ADR/RFC).
-- **Entregável:** pasta `docs/` com diagramas C4 + ADRs + requisitos.
+
+- **Objetivo:** Entender o projeto base e desenhar a arquitetura antes de codar.
+- **Exigência do hackathon:** Entregável: documentação da arquitetura.
+- **Depende de:** nada
+
+**Tarefas**
+
+- [x] Analisar o projeto base e rodar no Docker
+- [x] Event Storming completo e contextos delimitados (F1)
+- [x] Linguagem ubíqua, Core e Generic Domain (F1)
+- [x] Requisitos funcionais e não funcionais
+- [x] Diagramas C4: contexto, contêiner e componente
+- [x] RFC-001 e ADRs, ainda como "proposto" (F3)
+
+**Critérios de aceite**
+
+- [x] `docs/` tem requisitos, C4, RFC, ADRs e Event Storming
+
+**Para o vídeo:** Trecho de documentação do vídeo.
 
 ### Etapa 2 — Dia 2 · Setup do repositório, esqueleto e ambiente local
-- **Objetivo:** base de código e infra local rodando.
-- **Tarefas:**
-  - Criar **repositório(s) no GitHub**, definir branch strategy (ex.: GitFlow/trunk) e proteção de branch.
-  - Esqueleto em **Clean Architecture** (entities → use cases → adapters → infra) para cada serviço.
-  - **Docker Compose** subindo Postgres, Redis, RabbitMQ e MinIO (storage).
-  - `.env`, Makefile/scripts, README inicial.
-- **Conceitos:** Fase 1 (Clean Arch), Fase 2 (Docker/Compose), Fase 4 (estrutura de microsserviço).
-- **Entregável:** `docker compose up` sobe toda a infra local; esqueletos commitados.
+
+- **Objetivo:** Ter a base de código e a infraestrutura local rodando.
+- **Exigência do hackathon:** Projeto versionado no GitHub.
+- **Depende de:** Etapa 1
+
+**Tarefas**
+
+- [ ] Confirmar a linguagem (Go ou Java) e aceitar os ADRs
+- [ ] Proteger a `main`: sem commit direto, Pull Request obrigatório e checagens (F3, F4)
+- [ ] Definir o fluxo de branches e o modelo de Pull Request
+- [ ] Criar o esqueleto em Clean Architecture dos três serviços, no mono-repo (F2)
+- [ ] Docker Compose com PostgreSQL, Redis, RabbitMQ e MinIO, com healthcheck em cada um (F1)
+- [ ] `.env.example` sem segredos e scripts para subir e derrubar
+- [ ] README com propósito, tecnologias, execução local e diagrama (F1, F3)
+- [ ] Pipeline mínimo no GitHub Actions (build e testes) já no primeiro Pull Request
+
+**Critérios de aceite**
+
+- [ ] `docker compose up -d` sobe a infraestrutura com todos os healthchecks verdes
+- [ ] Os três serviços compilam e respondem ao healthcheck
+- [ ] Um push direto na `main` é recusado
+
+**Para o vídeo:** Comando único subindo o ambiente.
 
 ### Etapa 3 — Dia 3 · Autenticação, usuários e segurança
-- **Objetivo:** proteger o sistema por usuário e senha.
-- **Tarefas:**
-  - Cadastro/login com **JWT**; **hash de senha** (bcrypt/argon2).
-  - Middleware/guard protegendo as rotas.
-  - Boas práticas: validação de input, proteção contra **SQLi/XSS**, OWASP Top 10.
-  - **LGPD:** tratar dados pessoais (e-mail/senha) com mínimo necessário, criptografia e consentimento.
-- **Conceitos:** Fase 1 (Desenvolvimento Seguro, OWASP), Fase 5 (LGPD).
-- **Entregável:** fluxo de login funcionando e rotas protegidas.
+
+- **Objetivo:** Proteger o sistema por usuário e senha.
+- **Exigência do hackathon:** O sistema deve ser protegido por usuário e senha.
+- **Depende de:** Etapa 2
+
+**Tarefas**
+
+- [ ] Cadastro com e-mail único e validação de entrada (F1)
+- [ ] Login devolvendo JWT com expiração
+- [ ] Senha guardada só como hash (bcrypt ou argon2)
+- [ ] Middleware JWT em todas as rotas de vídeo
+- [ ] Proteções do OWASP Top 10: injeção, limite de tentativas e erros sem detalhe interno
+- [ ] Segredos só por variável de ambiente ou Secret
+- [ ] LGPD: coletar o mínimo e registrar a finalidade do e-mail
+- [ ] Diagrama de sequência do fluxo de autenticação (F3)
+- [ ] Swagger das rotas de autenticação (F1)
+- [ ] Testes unitários e de integração do fluxo (F1)
+
+**Critérios de aceite**
+
+- [ ] Rota protegida sem token responde 401
+- [ ] Um usuário não enxerga nada de outro
+- [ ] Nenhuma senha em texto puro no banco ou nos logs
+
+**Para o vídeo:** Cadastro, login e uma chamada recusada sem token.
 
 ### Etapa 4 — Dia 4 · Upload de vídeo e persistência
-- **Objetivo:** receber o vídeo e registrar o job.
-- **Tarefas:**
-  - Endpoint `POST /videos` (upload), salvar arquivo no **object storage** (MinIO/S3).
-  - Modelar entidade **VideoJob** (id, userId, status, caminhos, timestamps) e migrations.
-  - Persistir job com status inicial `RECEBIDO`.
-  - **Script de criação do banco** (entregável oficial!).
-- **Conceitos:** Fase 4 (Data Engineering/Postgres), Fase 1 (modelagem de domínio).
-- **Entregável:** upload persistindo job + script SQL versionado.
 
-### Etapa 5 — Dia 5 · Mensageria (desacoplamento e resiliência)
-- **Objetivo:** garantir que nenhuma requisição se perca em picos.
-- **Tarefas:**
-  - Integrar **RabbitMQ**; publicar `video.uploaded` ao receber o upload.
-  - Filas **duráveis** + mensagens persistentes + **ack manual**.
-  - **Dead Letter Queue (DLQ)** + política de retry (resiliência).
-  - Avaliar conceitos de **SAGA** (coreografia) para o fluxo de estados.
-- **Conceitos:** Fase 4 (Mensageria, comunicação entre processos, SAGA).
-- **Entregável:** upload publica evento na fila de forma confiável.
+- **Objetivo:** Receber o vídeo e registrar o job.
+- **Exigência do hackathon:** O sistema deve persistir os dados. Entregável: script de criação do banco.
+- **Depende de:** Etapa 3
 
-### Etapa 6 — Dia 6 · Worker de processamento (ffmpeg → frames → zip)
-- **Objetivo:** o coração do sistema.
-- **Tarefas:**
-  - **processing-worker** consumindo `video.uploaded`.
-  - Extrair frames com **ffmpeg**, gerar `.zip`, subir pro storage.
-  - Atualizar status (`PROCESSANDO` → `CONCLUIDO`/`ERRO`) e publicar `video.processed`/`video.failed`.
-  - Garantir **concorrência** (processar vários vídeos simultaneamente).
-  - Usar **ID único por job** em pastas e arquivos (corrige a colisão do projeto base) e limpar temporários em caso de falha.
-- **Conceitos:** Fase 4 (microsserviços), Fase 2 (containers).
-- **Entregável:** vídeo enviado vira zip de frames automaticamente.
+**Tarefas**
+
+- [ ] `POST /videos` validando formato e tamanho máximo (decidir o limite)
+- [ ] Gravar o arquivo no object storage com ID único por job
+- [ ] Modelar `Usuario` e `VideoJob` com migrations
+- [ ] Gravar o job como recebido
+- [ ] Script SQL de criação do banco, versionado
+- [ ] Diagrama ER e explicação dos relacionamentos (F3)
+- [ ] Justificar a escolha do banco no ADR-003 (F1, F3)
+- [ ] Swagger do upload
+- [ ] Testes do caso de uso e do repositório
+
+**Critérios de aceite**
+
+- [ ] Upload devolve o identificador do job sem esperar o processamento
+- [ ] O script cria o banco do zero
+- [ ] Dois uploads no mesmo segundo não colidem
+
+**Para o vídeo:** Upload e o registro no banco.
+
+### Etapa 5 — Dia 5 · Mensageria, resiliência e SAGA
+
+- **Objetivo:** Não perder nenhuma requisição em picos.
+- **Exigência do hackathon:** Em caso de picos, o sistema não deve perder uma requisição.
+- **Depende de:** Etapa 4
+
+**Tarefas**
+
+- [ ] Filas e exchanges duráveis, mensagens persistentes
+- [ ] Publisher confirms e ack manual
+- [ ] Outbox na api-service
+- [ ] Retentativas com intervalo e Dead Letter Queue
+- [ ] Consumidores idempotentes
+- [ ] SAGA coreografada, com a compensação descrita: marcar erro e avisar (F4)
+- [ ] Documentar a escolha da SAGA e justificar no README (F4)
+- [ ] Contrato das mensagens documentado
+- [ ] Teste de integração com o broker
+
+**Critérios de aceite**
+
+- [ ] Com o worker parado, os uploads ficam na fila e são processados quando ele volta
+- [ ] Com o RabbitMQ parado, nada se perde: a outbox publica depois
+- [ ] Mensagem repetida não duplica resultado
+
+**Para o vídeo:** Parar o worker, enviar vídeos e religar.
+
+### Etapa 6 — Dia 6 · Worker de processamento (ffmpeg, frames e ZIP)
+
+- **Objetivo:** Transformar o vídeo em um ZIP de frames.
+- **Exigência do hackathon:** Processar mais de um vídeo ao mesmo tempo.
+- **Depende de:** Etapa 5
+
+**Tarefas**
+
+- [ ] Consumir `video.uploaded`
+- [ ] Extrair 1 frame por segundo com ffmpeg, como no projeto base
+- [ ] Gerar o ZIP e gravar no storage
+- [ ] Publicar `video.started`, `video.processed` e `video.failed`
+- [ ] Concorrência configurável e várias réplicas
+- [ ] Limpar temporários, inclusive em falha
+- [ ] Vídeo corrompido vai para erro sem travar a fila
+- [ ] Encerrar sem perder o job em andamento
+- [ ] Testes unitários com o ffmpeg simulado e um teste com vídeo real
+
+**Critérios de aceite**
+
+- [ ] Vários vídeos enviados juntos são processados em paralelo
+- [ ] A falha de um vídeo não afeta os outros
+- [ ] Não sobra arquivo temporário
+
+**Para o vídeo:** Vários vídeos processando ao mesmo tempo.
 
 ### Etapa 7 — Dia 7 · Status, download e notificações
-- **Objetivo:** fechar a jornada do usuário. Também: avisar o usuário em caso de erro.
-- **Tarefas:**
-  - `GET /videos` — **listagem de status** por usuário.
-  - `GET /videos/{id}/download` — baixar o zip.
-  - **Redis** como cache de status; máquina de estados do job bem definida.
-  - **notification-service** consumindo `video.failed` (e opcional `video.processed`).
-  - Envio de **e-mail** (SMTP/SendGrid/SES); template simples.
-  - Tratar reprocessamento e idempotência.
-- **Conceitos:** Fase 4 (Redis/cache), Fase 3 (API Gateway/BFF). Fase 4 (eventos), Fase 5 (comunicação).
-- **Entregável:** usuário lista seus vídeos e baixa o zip. Além disso: e-mail disparado quando um processamento falha.
 
-### Etapa 8 — Dia 8 · Testes, qualidade e CI/CD
-- **Objetivo:** garantir a qualidade e automatizar o pipeline (requisitos obrigatórios).
-- **Tarefas:**
-  - **Testes unitários** (domínio/use cases), **integração** e **E2E**.
-  - Buscar boa **cobertura**; aplicar **TDD** onde fizer sentido.
-  - **Análise estática** / lint / SonarQube; quality gate.
-  - **GitHub Actions:** pipeline build → testes → lint → build de imagem → push → deploy.
-- **Conceitos:** Fase 1 (Qualidade de Software: TDD, JUnit, integração, E2E; análise estática). Fase 2 (CI/CD, GitHub Actions).
-- **Entregável:** suíte de testes passando e pipeline verde no GitHub.
+- **Objetivo:** Fechar a jornada do usuário.
+- **Exigência do hackathon:** Listagem de status dos vídeos de um usuário. Notificar o usuário em caso de erro.
+- **Depende de:** Etapa 6
 
-### Etapa 9 — Dia 9 · Kubernetes e observabilidade
-- **Objetivo:** escalar e monitorar a aplicação.
-- **Tarefas:**
-  - **Dockerfiles** multi-stage otimizados para cada serviço.
-  - Manifests K8s: deployments, services, **configmap/secret**, **probes** (liveness/readiness).
-  - **HPA** (autoescala do worker por CPU/profundidade da fila).
-  - (Opcional) **Terraform** para provisionar infra na cloud.
-  - **Prometheus + Grafana:** métricas e **dashboards**; **alertas**.
-  - **OpenTelemetry:** traces/logs/métricas distribuídos.
-- **Conceitos:** Fase 2 (Kubernetes, HPA, probes, Terraform, Docker). Fases 2 e 3 (OpenTelemetry, Prometheus, Grafana).
-- **Entregável:** aplicação escalando em K8s com dashboards.
+**Tarefas**
+
+- [ ] `GET /videos` com os status do usuário, mais recentes primeiro e paginado
+- [ ] Atualizar o status a partir dos eventos, sem voltar de um estado final
+- [ ] Cache de status no Redis, invalidado na mudança
+- [ ] `GET /videos/{id}/download` só para o dono e só se concluído
+- [ ] notification-service consumindo `notification.requested`
+- [ ] E-mail de erro por SMTP (escolher o provedor; usar um falso em desenvolvimento)
+- [ ] Um único aviso por falha
+- [ ] Swagger completo ou coleção Postman (F1, F2)
+- [ ] Teste BDD do fluxo completo: enviar, processar e baixar (F4)
+
+**Critérios de aceite**
+
+- [ ] O download de vídeo de outro usuário é negado
+- [ ] Um processamento com falha gera exatamente um e-mail
+- [ ] O fluxo BDD passa
+
+**Para o vídeo:** Listagem, download e o e-mail de erro chegando.
+
+### Etapa 8 — Dia 8 · Testes, qualidade, segurança e CI/CD
+
+- **Objetivo:** Garantir a qualidade e automatizar o pipeline.
+- **Exigência do hackathon:** Testes que garantam a qualidade. CI/CD da aplicação.
+- **Depende de:** Etapa 7 (os testes começam na Etapa 3)
+
+**Tarefas**
+
+- [ ] Cobertura mínima de 80% em cada serviço (F1, F4)
+- [ ] Testes de integração e ponta a ponta no pipeline
+- [ ] SonarQube ou SonarCloud com quality gate (F4)
+- [ ] Lint e análise estática
+- [ ] Scan de vulnerabilidades no código, dependências e imagens, com relatório (F1)
+- [ ] Pipeline por serviço: build, testes, qualidade, imagem e publicação (F2, F4)
+- [ ] Deploy no Kubernetes e aplicação dos scripts de banco pelo pipeline (F2)
+- [ ] Evidências de cobertura no README (F4)
+
+**Critérios de aceite**
+
+- [ ] Pull Request com teste falhando ou quality gate reprovado não entra
+- [ ] Merge na `main` publica as imagens
+- [ ] Relatório de vulnerabilidades em `docs/`
+
+**Para o vídeo:** Execução do pipeline de ponta a ponta.
+
+### Etapa 9 — Dia 9 · Kubernetes, infraestrutura como código e observabilidade
+
+- **Objetivo:** Escalar e monitorar a aplicação.
+- **Exigência do hackathon:** Arquitetura que permita escalar. Stack recomendada: Prometheus e Grafana.
+- **Depende de:** Etapa 8
+
+**Tarefas**
+
+- [ ] Dockerfiles multi-stage
+- [ ] Manifestos em `/k8s`: Deployments, Services, ConfigMaps e Secrets (F2)
+- [ ] Probes de liveness e readiness
+- [ ] HPA no worker (F2)
+- [ ] Terraform em `/infra` para o cluster local e o banco, com instruções (F2)
+- [ ] Ponto de entrada único com Ingress ou API Gateway (F3)
+- [ ] Logs estruturados em JSON com ID de correlação (F3)
+- [ ] Métricas: latência da API, CPU, memória, fila e uptime (F3)
+- [ ] Dashboard: vídeos por dia, tempo médio por status e erros (F3)
+- [ ] Alertas para falha de processamento e fila acumulada (F3)
+- [ ] Traces com OpenTelemetry (F4)
+- [ ] Teste de carga simples para mostrar o HPA
+
+**Critérios de aceite**
+
+- [ ] Sob carga, o número de workers aumenta sozinho
+- [ ] Um mesmo job é rastreável nos três serviços pelos logs
+- [ ] O alerta de falha dispara
+
+**Para o vídeo:** Carga, escalonamento e dashboard ao vivo.
 
 ### Etapa 10 — Dia 10 · Documentação final, vídeo e entrega
-- **Objetivo:** empacotar e entregar.
-- **Tarefas:**
-  - Finalizar **documentação da arquitetura** (C4, ADRs, README, diagrama de fluxo).
-  - Conferir **script de criação do banco** entregável.
-  - Checklist final contra **todos os requisitos** (seção 1).
-  - **Gravar o vídeo de até 10 min:** documentação → arquitetura escolhida → **projeto funcionando** (demo end-to-end: login → upload → processamento → notificação → download).
-  - Submeter **link(s) do GitHub**.
-- **Conceitos:** Fase 1 (documentação/C4/ADR), Fase 5 (técnicas de apresentação).
-- **Entregável:** **entrega completa** (docs + script + GitHub + vídeo).
+
+- **Objetivo:** Empacotar e entregar.
+- **Exigência do hackathon:** Documentação da arquitetura, script do banco, link do GitHub e vídeo de no máximo 10 minutos.
+- **Depende de:** Etapa 9
+
+**Tarefas**
+
+- [ ] Revisar C4, RFC, ADRs (como aceitos) e README com o que foi construído
+- [ ] Diagrama geral com microsserviços, banco e comunicação (F4)
+- [ ] Conferir o script de criação do banco em um ambiente limpo
+- [ ] Conferir os requisitos um a um
+- [ ] Roteiro do vídeo: documentação, arquitetura e projeto funcionando
+- [ ] Gravar o vídeo com **no máximo 10 minutos** (nas fases anteriores eram 15)
+- [ ] Publicar no YouTube ou Vimeo, público ou não listado (F2 a F4)
+- [ ] PDF de entrega com participantes e links (F1 a F4)
+- [ ] Confirmar se o usuário `soat-architecture` precisa de acesso (F1 a F3)
+
+**Critérios de aceite**
+
+- [ ] Uma pessoa de fora consegue rodar o projeto só com o README
+- [ ] Todos os links do PDF abrem para quem vai avaliar
+
+**Para o vídeo:** O próprio vídeo.
 
 ---
 
